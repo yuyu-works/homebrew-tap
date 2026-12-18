@@ -100,10 +100,12 @@ jobs:
           spctl --assess --type execute --verbose=2 "$APP" 2>&1 | grep -x 'source=Notarized Developer ID'
           xcrun stapler validate "$APP"
 
-      # The app writes its data on the first start, which the last step then looks for.
+      # The app writes its data on the first start, which the last step then looks for. Nobody is
+      # here to confirm opening a download, so the mark that makes macOS ask goes first.
       - name: Open the app
         timeout-minutes: 5
         run: |
+          xattr -dr com.apple.quarantine "$APP"
           open "$APP"
           sleep 30
           pgrep -fl "$APP/Contents/MacOS/Yuyu Code"
