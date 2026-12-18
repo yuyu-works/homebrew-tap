@@ -1,0 +1,148 @@
+# Installs the cask on both kinds of Mac, checks the app as Gatekeeper would, and removes it again.
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # The Update workflow tests a new version before it commits it.
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      arm:
+        type: string
+        required: true
+      intel:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  APP: /Applications/Yuyu Code.app
+  HOMEBREW_NO_ENV_HINTS: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
+
+jobs:
+  scripts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: node --test scripts/*.test.mjs
+
+  cask:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            arch: arm64
+          - runner: macos-26-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Take the new version
+        if: inputs.version
+        env:
+          VERSION: ${{ inputs.version }}
+          ARM: ${{ inputs.arm }}
+          INTEL: ${{ inputs.intel }}
+        run: node scripts/update-cask.mjs write "$VERSION" "$ARM" "$INTEL"
+
+      - name: Update Homebrew
+        run: brew update
+
+      # On main, Homebrew gets the tap from GitHub by itself, as it does for everyone.
+      - name: Use this checkout as the tap
+        if: inputs.version || github.ref != 'refs/heads/main'
+        run: |
+          taps="$(brew --repository)/Library/Taps/yuyu-works"
+          mkdir -p "$taps"
+          ln -s "$GITHUB_WORKSPACE" "$taps/homebrew-tap"
+
+      - name: Install
+        run: brew install --cask yuyu-works/tap/yuyu-code
+
+      - name: Check the app
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -x
+          version=$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/yuyu-code.rb)
+          [ "$(defaults read "$APP/Contents/Info" CFBundleShortVersionString)" = "$version" ]
+          [ "$(defaults read "$APP/Contents/Info" CFBundleIdentifier)" = com.anzhiyu.yuyucode ]
+          [ "$(lipo -archs "$APP/Contents/MacOS/Yuyu Code")" = "$ARCH" ]
+
+      # Without the quarantine mark and with assessments off, Gatekeeper would let anything pass.
+      - name: Check the signature
+        run: |
+          set -x
+          xattr -p com.apple.quarantine "$APP"
+          spctl --status
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          codesign --display --verbose=2 "$APP" 2>&1 | grep -x 'TeamIdentifier=6HR7NG45WU'
+          spctl --assess --type execute --verbose=2 "$APP" 2>&1 | grep -x 'source=Notarized Developer ID'
+          xcrun stapler validate "$APP"
+
+      # The app writes its data on the first start, which the last step then looks for. Nobody is
+      # here to confirm opening a download, so the mark that makes macOS ask goes first.
+      - name: Open the app
+        timeout-minutes: 5
+        run: |
+          xattr -dr com.apple.quarantine "$APP"
+          open "$APP"
+          sleep 30
+          pgrep -fl "$APP/Contents/MacOS/Yuyu Code"
+          pkill -f "$APP"
+          sleep 5
+          find ~/Library ~/.yuyu -iname '*yuyu*' -not -path '*/Homebrew/*' -prune 2>/dev/null || true
+
+      - name: Uninstall
+        run: |
+          cp -pR "$APP" "$RUNNER_TEMP"
+          brew uninstall --cask yuyu-code
+          [ ! -e "$APP" ]
+          [ -d ~/Library/Application\ Support/Yuyu\ Code ]
+
+      - name: Take over a copy installed by hand
+        run: |
+          mv "$RUNNER_TEMP/Yuyu Code.app" /Applications
+          brew install --cask --adopt yuyu-works/tap/yuyu-code
+          brew list --cask --versions yuyu-code
+
+      - name: Uninstall with the data
+        run: |
+          mkdir -p ~/.yuyu/worktrees/project
+          touch ~/.yuyu/worktrees/project/file
+          brew uninstall --zap --cask yuyu-code
+          [ ! -e "$APP" ]
+          [ -e ~/.yuyu/worktrees/project/file ]
+          left=$(find ~/Library -iname '*yuyu*' -not -path '*/Homebrew/*' -prune 2>/dev/null || true)
+          echo "$left"
+          [ -z "$left" ]
+
+      - name: Audit
+        run: |
+          brew trust yuyu-works/tap
+          brew audit --cask --strict --online yuyu-works/tap/yuyu-code
+
+      # Homebrew has no ready builds of the tools it needs for this on Intel.
+      - name: Check the style
+        if: matrix.arch == 'arm64'
+        run: brew style yuyu-works/tap

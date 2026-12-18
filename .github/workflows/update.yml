@@ -1,0 +1,62 @@
+# Moves the cask to a new version once everyone is offered it. scripts/update-cask.mjs decides that.
+name: Update
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: update-${{ github.ref }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      arm: ${{ steps.check.outputs.arm }}
+      intel: ${{ steps.check.outputs.intel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/update-cask.mjs check >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: check
+    if: needs.check.outputs.version
+    uses: ./.github/workflows/test.yml
+    with:
+      version: ${{ needs.check.outputs.version }}
+      arm: ${{ needs.check.outputs.arm }}
+      intel: ${{ needs.check.outputs.intel }}
+
+  commit:
+    needs: [check, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - env:
+          VERSION: ${{ needs.check.outputs.version }}
+          ARM: ${{ needs.check.outputs.arm }}
+          INTEL: ${{ needs.check.outputs.intel }}
+        run: |
+          node scripts/update-cask.mjs write "$VERSION" "$ARM" "$INTEL"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "feat: update Yuyu Code to $VERSION" Casks/yuyu-code.rb
+          git push
