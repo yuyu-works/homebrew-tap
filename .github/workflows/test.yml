@@ -111,8 +111,7 @@ jobs:
           pgrep -fl "$APP/Contents/MacOS/Yuyu Code"
           pkill -f "$APP"
           sleep 5
-          find ~/Library -iname '*yuyu*' -not -path '*/Homebrew/*' -prune 2>/dev/null || true
-          find ~/.yuyu -maxdepth 2 || true
+          find ~/Library ~/.yuyu -iname '*yuyu*' -not -path '*/Homebrew/*' -prune 2>/dev/null || true
 
       - name: Uninstall
         run: |
@@ -124,9 +123,10 @@ jobs:
         run: |
           brew install --cask yuyu-works/tap/yuyu-code
           mkdir -p ~/.yuyu/worktrees/project
+          touch ~/.yuyu/worktrees/project/file
           brew uninstall --zap --cask yuyu-code
           [ ! -e "$APP" ]
-          [ -d ~/.yuyu/worktrees/project ]
+          [ -e ~/.yuyu/worktrees/project/file ]
           left=$(find ~/Library -iname '*yuyu*' -not -path '*/Homebrew/*' -prune 2>/dev/null || true)
           echo "$left"
           [ -z "$left" ]
