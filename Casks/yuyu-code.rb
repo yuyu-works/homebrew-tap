@@ -14,9 +14,8 @@ cask "yuyu-code" do
   # The download service names the version everyone gets. GitHub's latest release can be ahead of it
   # while a new version goes out in stages.
   livecheck do
-    url "https://yuyu-code-download.anzhiyu.com/latest"
-    regex(%r{/tag/v?(\d+(?:\.\d+)+)$}i)
-    strategy :header_match
+    url "https://yuyu-code-download.anzhiyu.com/latest/download/latest-mac.yml"
+    strategy :electron_builder
   end
 
   auto_updates true
