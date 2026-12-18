@@ -137,8 +137,12 @@ jobs:
           echo "$left"
           [ -z "$left" ]
 
-      - name: Style and audit
+      - name: Audit
         run: |
           brew trust yuyu-works/tap
-          brew style yuyu-works/tap
           brew audit --cask --strict --online yuyu-works/tap/yuyu-code
+
+      # Homebrew has no ready builds of the tools it needs for this on Intel.
+      - name: Check the style
+        if: matrix.arch == 'arm64'
+        run: brew style yuyu-works/tap
