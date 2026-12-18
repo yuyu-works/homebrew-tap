@@ -115,13 +115,19 @@ jobs:
 
       - name: Uninstall
         run: |
+          cp -pR "$APP" "$RUNNER_TEMP"
           brew uninstall --cask yuyu-code
           [ ! -e "$APP" ]
           [ -d ~/Library/Application\ Support/Yuyu\ Code ]
 
+      - name: Take over a copy installed by hand
+        run: |
+          mv "$RUNNER_TEMP/Yuyu Code.app" /Applications
+          brew install --cask --adopt yuyu-works/tap/yuyu-code
+          brew list --cask --versions yuyu-code
+
       - name: Uninstall with the data
         run: |
-          brew install --cask yuyu-works/tap/yuyu-code
           mkdir -p ~/.yuyu/worktrees/project
           touch ~/.yuyu/worktrees/project/file
           brew uninstall --zap --cask yuyu-code
@@ -135,4 +141,4 @@ jobs:
         run: |
           brew trust yuyu-works/tap
           brew style yuyu-works/tap
-          brew audit --cask --online --signing yuyu-works/tap/yuyu-code
+          brew audit --cask --strict --online yuyu-works/tap/yuyu-code

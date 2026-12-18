@@ -6,6 +6,8 @@
 brew install --cask yuyu-works/tap/yuyu-code
 ```
 
+If the app is already in your Applications folder, add `--adopt` and Homebrew takes over that copy.
+
 The app updates itself, so there is nothing to upgrade here. This tap moves to a new version once everyone is offered it, which can be a little after it shows up on GitHub.
 
 To remove the app and keep your settings and sessions:
@@ -25,6 +27,8 @@ Please report problems in the [Yuyu Code repository](https://github.com/yuyu-wor
 ```sh
 brew install --cask yuyu-works/tap/yuyu-code
 ```
+
+「应用程序」里已经有鱼鱼 Code 的话，加上 `--adopt`，Homebrew 就接管现有的这份。
 
 应用会自己更新，不用在这里升级。新版本放给所有人以后，这里才会跟上，可能比 GitHub 上晚一点。
 
