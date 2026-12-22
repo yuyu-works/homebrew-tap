@@ -1,26 +1,6 @@
-# Yuyu Code for Homebrew
+# 鱼鱼 Code 的 Homebrew 安装源
 
-[Yuyu Code](https://github.com/yuyu-works/yuyu-code) is a desktop workbench for coding agents. Install it on a Mac with macOS 13 or later:
-
-```sh
-brew install --cask yuyu-works/tap/yuyu-code
-```
-
-If the app is already in your Applications folder, add `--adopt` and Homebrew takes over that copy.
-
-The app updates itself, so there is nothing to upgrade here. This tap moves to a new version once everyone is offered it, which can be a little after it shows up on GitHub.
-
-To remove the app and keep your settings and sessions:
-
-```sh
-brew uninstall --cask yuyu-code
-```
-
-Add `--zap` to move those to the Trash as well. Git worktrees in `~/.yuyu/worktrees` are always kept, as they can have work you have not committed.
-
-Please report problems in the [Yuyu Code repository](https://github.com/yuyu-works/yuyu-code/issues/new/choose).
-
-## 中文
+[English](#english) · **简体中文**
 
 [鱼鱼 Code](https://github.com/yuyu-works/yuyu-code) 是编程 Agent 的桌面工作台。macOS 13 或更高版本的 Mac，用这条命令安装：
 
@@ -42,6 +22,32 @@ brew uninstall --cask yuyu-code
 
 遇到问题，请到[鱼鱼 Code 仓库](https://github.com/yuyu-works/yuyu-code/issues/new/choose)提交。
 
-## License
+## 许可证
+
+[BSD 2-Clause](./LICENSE)，和 Homebrew 自己的 cask 一样。鱼鱼 Code 本身采用 [AGPL-3.0](https://github.com/yuyu-works/yuyu-code/blob/main/LICENSE)。
+
+## English
+
+[Yuyu Code](https://github.com/yuyu-works/yuyu-code) is a desktop workbench for coding agents. Install it on a Mac with macOS 13 or later:
+
+```sh
+brew install --cask yuyu-works/tap/yuyu-code
+```
+
+If the app is already in your Applications folder, add `--adopt` and Homebrew takes over that copy.
+
+The app updates itself, so there is nothing to upgrade here. This tap moves to a new version once everyone is offered it, which can be a little after it shows up on GitHub.
+
+To remove the app and keep your settings and sessions:
+
+```sh
+brew uninstall --cask yuyu-code
+```
+
+Add `--zap` to move those to the Trash as well. Git worktrees in `~/.yuyu/worktrees` are always kept, as they can have work you have not committed.
+
+Please report problems in the [Yuyu Code repository](https://github.com/yuyu-works/yuyu-code/issues/new/choose).
+
+### License
 
 [BSD 2-Clause](./LICENSE), as Homebrew's own casks are. Yuyu Code itself is licensed under the [AGPL-3.0](https://github.com/yuyu-works/yuyu-code/blob/main/LICENSE).
