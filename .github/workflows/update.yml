@@ -1,9 +1,10 @@
 # Moves the cask to a new version once everyone is offered it. scripts/update-cask.mjs decides that.
+# If GitHub can't provide an arm64 runner, the next hourly check tries the update again.
 name: Update
 
 on:
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -27,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.ref }}
           persist-credentials: false
       - id: check
         env:
@@ -50,6 +52,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.ref }}
       - env:
           VERSION: ${{ needs.check.outputs.version }}
           ARM: ${{ needs.check.outputs.arm }}
