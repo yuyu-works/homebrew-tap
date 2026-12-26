@@ -28,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.ref }}
           persist-credentials: false
       - id: check
         env:
@@ -51,6 +52,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.ref }}
       - env:
           VERSION: ${{ needs.check.outputs.version }}
           ARM: ${{ needs.check.outputs.arm }}
