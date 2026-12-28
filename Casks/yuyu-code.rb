@@ -1,9 +1,9 @@
 cask "yuyu-code" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.2.8"
-  sha256 arm:   "99382438b7c491078af5a803671412dc80313aae4d3483fd738b5d723c567959",
-         intel: "46a6d8d1ec7a94260cbb7489efe8807cb9c9a60028f4f6cb1020892d78518a20"
+  version "0.2.14"
+  sha256 arm:   "503248fd8bef087d5f8cf4deff0b54579a5a02da309bb1b69a66f36b3aae94df",
+         intel: "bf37b002a096453f17fb43300b21dd7484f5f5a00059b38ff3bd3087b525df8b"
 
   url "https://github.com/yuyu-works/yuyu-code/releases/download/v#{version}/Yuyu-Code-#{version}-#{arch}.dmg"
   name "Yuyu Code"
